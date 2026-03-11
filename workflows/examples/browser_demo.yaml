@@ -1,0 +1,46 @@
+name: "Browser Demo"
+description: "Launch a local server and show it in a browser"
+version: 1
+
+settings:
+  resolution: "1920x1080"
+  framerate: 30
+  output_dir: "./output"
+  output_filename: "browser_demo.mp4"
+
+segments:
+  - name: "start_server"
+    description: "Start a local web server"
+    actions:
+      - action: "terminal.open"
+        session_name: "server"
+        working_dir: "/tmp"
+
+      - action: "terminal.run"
+        session: "server"
+        command: "python3 -m http.server 8080"
+        expect_output: "Serving HTTP"
+        timeout: 5
+
+  - name: "show_browser"
+    description: "Open browser and navigate to the server"
+    actions:
+      - action: "gui.navigate_url"
+        url: "http://localhost:8080"
+        browser: "firefox"
+
+      - action: "gui.wait"
+        seconds: 3.0
+
+      - action: "gui.scroll"
+        direction: "down"
+        amount: 3
+
+      - action: "gui.wait"
+        seconds: 2.0
+
+  - name: "cleanup"
+    description: "Close everything"
+    actions:
+      - action: "terminal.close"
+        session: "server"

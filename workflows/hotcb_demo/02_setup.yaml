@@ -1,0 +1,83 @@
+name: "hotcb Demo - The Setup"
+description: "15s: install, launch golden demo, browser opens to control plane"
+version: 1
+settings:
+  display: ":0"
+  resolution: "1920x1080"
+  framerate: 30
+  output_dir: "./output/hotcb_demo"
+  output_filename: "02_setup.mp4"
+  shell: "/bin/bash"
+  recording_mode: "full_screen"
+
+segments:
+  - name: terminal_setup
+    description: "Show install and launch in terminal"
+    actions:
+      - action: terminal.open
+        session_name: install
+        working_dir: "/home/burplord"
+
+      - action: gui.focus_window
+        window_name: "tmux"
+
+      - action: terminal.wait
+        seconds: 0.5
+
+      # Type pip install (visual, not actually running)
+      - action: terminal.type
+        session: install
+        text: "pip install \"hotcb[dashboard]\""
+        keystroke_delay_ms: 45
+        send_enter: true
+
+      - action: terminal.wait
+        seconds: 2.0
+
+      - action: annotate.caption
+        text: "one install"
+        position: bottom
+        duration: 1.5
+
+      # Launch golden demo
+      - action: terminal.type
+        session: install
+        text: "hotcb demo --golden --port 8421"
+        keystroke_delay_ms: 50
+        send_enter: true
+
+      - action: terminal.wait
+        seconds: 1.0
+
+      - action: annotate.caption
+        text: "one command"
+        position: bottom
+        duration: 1.5
+
+      - action: terminal.wait
+        seconds: 2.0
+
+  - name: browser_opens
+    description: "Browser opens, dashboard connects, metrics flow"
+    actions:
+      - action: gui.navigate_url
+        url: "http://localhost:8421"
+        browser: "firefox"
+
+      - action: gui.wait
+        seconds: 3.0
+
+      # The green "connected" dot should be visible in the header
+      - action: annotate.caption
+        text: "connected. metrics flowing."
+        position: bottom
+        duration: 2.0
+
+      - action: gui.wait
+        seconds: 3.0
+
+  - name: cleanup
+    description: "Close terminal"
+    actions:
+      - action: terminal.close
+        session: install

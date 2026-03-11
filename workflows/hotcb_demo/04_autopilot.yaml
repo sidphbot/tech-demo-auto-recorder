@@ -1,0 +1,98 @@
+name: "hotcb Demo - Autopilot"
+description: "15s: toggle autopilot, rules auto-fire, hands off keyboard"
+version: 1
+settings:
+  display: ":0"
+  resolution: "1920x1080"
+  framerate: 30
+  output_dir: "./output/hotcb_demo"
+  output_filename: "04_autopilot.mp4"
+  shell: "/bin/bash"
+  recording_mode: "full_screen"
+
+segments:
+  - name: preroll
+    description: "Ensure dashboard is on screen with training running"
+    actions:
+      - action: recording.pause
+
+      - action: terminal.open
+        session_name: bg_server
+        working_dir: "/home/burplord/TorchHotSwapCallbacks"
+
+      - action: terminal.run
+        session: bg_server
+        command: "hotcb demo --golden --port 8421 --max-steps 2000 --step-delay 0.12 &"
+        timeout: 10
+
+      - action: terminal.wait
+        seconds: 5
+
+      - action: gui.navigate_url
+        url: "http://localhost:8421"
+        browser: "firefox"
+
+      - action: gui.wait
+        seconds: 6
+
+      - action: recording.resume
+
+  - name: enable_autopilot
+    description: "Toggle autopilot dropdown to Auto"
+    actions:
+      - action: gui.wait
+        seconds: 1.0
+
+      - action: annotate.caption
+        text: "autopilot"
+        position: bottom
+        duration: 1.5
+
+      # Click the Autopilot dropdown (right side panel) — change from Off to Auto
+      - action: gui.click
+        x: 1730
+        y: 395
+        button: left
+
+      - action: gui.wait
+        seconds: 0.5
+
+      # Select "Auto" from dropdown
+      - action: gui.click
+        x: 1730
+        y: 420
+        button: left
+
+      - action: gui.wait
+        seconds: 1.0
+
+      - action: annotate.caption
+        text: "rules armed. watching for overfitting."
+        position: bottom
+        duration: 2.5
+
+      # Let training continue — autopilot rules should start firing
+      - action: gui.wait
+        seconds: 4.0
+
+      # Rules fire: "overfitting_wd_increase" appears in mutation log
+      - action: annotate.caption
+        text: "auto-applied: overfitting detected → weight decay increased"
+        position: bottom
+        duration: 3.0
+
+      - action: gui.wait
+        seconds: 3.0
+
+      - action: annotate.caption
+        text: "hands off the keyboard."
+        position: bottom
+        duration: 2.0
+
+      - action: gui.wait
+        seconds: 1.0
+
+  - name: cleanup
+    actions:
+      - action: terminal.close
+        session: bg_server

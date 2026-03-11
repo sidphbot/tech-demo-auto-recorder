@@ -1,0 +1,98 @@
+name: "hotcb Demo - Closer"
+description: "10s: final slider drag, freeze --mode prod, CTA"
+version: 1
+settings:
+  display: ":0"
+  resolution: "1920x1080"
+  framerate: 30
+  output_dir: "./output/hotcb_demo"
+  output_filename: "07_closer.mp4"
+  shell: "/bin/bash"
+  recording_mode: "full_screen"
+
+segments:
+  - name: preroll
+    description: "Dashboard on Metrics tab, training running"
+    actions:
+      - action: recording.pause
+
+      - action: terminal.open
+        session_name: bg_server
+        working_dir: "/home/burplord/TorchHotSwapCallbacks"
+
+      - action: terminal.run
+        session: bg_server
+        command: "hotcb demo --golden --port 8421 --max-steps 2000 --step-delay 0.12 &"
+        timeout: 10
+
+      - action: terminal.wait
+        seconds: 5
+
+      - action: gui.navigate_url
+        url: "http://localhost:8421"
+        browser: "firefox"
+
+      - action: gui.wait
+        seconds: 8
+
+      # Navigate to Metrics tab
+      - action: gui.click
+        x: 55
+        y: 50
+        button: left
+
+      - action: gui.wait
+        seconds: 2
+
+      - action: recording.resume
+
+  - name: final_montage
+    description: "Quick interactions — slider, mutation log growing"
+    actions:
+      - action: gui.wait
+        seconds: 1.0
+
+      # One last slider drag — quick and confident
+      - action: gui.click
+        x: 1650
+        y: 230
+        button: left
+
+      - action: gui.wait
+        seconds: 0.3
+
+      - action: gui.click
+        x: 1700
+        y: 175
+        button: left
+
+      - action: gui.wait
+        seconds: 1.5
+
+      # Mutation appears in log — the log is growing, the system is alive
+      - action: gui.wait
+        seconds: 2.0
+
+  - name: cta
+    description: "Product name, repo URL, call to action"
+    actions:
+      - action: annotate.caption
+        text: "hotcb — live training control plane for PyTorch"
+        position: center
+        duration: 3.0
+
+      - action: gui.wait
+        seconds: 3.5
+
+      - action: annotate.caption
+        text: "pip install hotcb    ★ github.com/burplord/TorchHotSwapCallbacks"
+        position: center
+        duration: 3.5
+
+      - action: gui.wait
+        seconds: 4.0
+
+  - name: cleanup
+    actions:
+      - action: terminal.close
+        session: bg_server

@@ -1,0 +1,157 @@
+name: "hotcb Demo - Live Control"
+description: "25s: drag sliders, apply mutations, show impact analysis"
+version: 1
+settings:
+  display: ":0"
+  resolution: "1920x1080"
+  framerate: 30
+  output_dir: "./output/hotcb_demo"
+  output_filename: "03_live_control.mp4"
+  shell: "/bin/bash"
+  recording_mode: "full_screen"
+
+segments:
+  - name: preroll
+    description: "Ensure dashboard is focused and training is running"
+    actions:
+      - action: recording.pause
+
+      # Ensure golden demo is running and browser is on the dashboard
+      - action: terminal.open
+        session_name: bg_server
+        working_dir: "/home/burplord/TorchHotSwapCallbacks"
+
+      - action: terminal.run
+        session: bg_server
+        command: "hotcb demo --golden --port 8421 --max-steps 2000 --step-delay 0.12 &"
+        timeout: 10
+
+      - action: terminal.wait
+        seconds: 5
+
+      - action: gui.navigate_url
+        url: "http://localhost:8421"
+        browser: "firefox"
+
+      - action: gui.wait
+        seconds: 6
+
+      - action: recording.resume
+
+  - name: lr_adjustment
+    description: "Adjust learning rate via slider and apply"
+    actions:
+      - action: gui.wait
+        seconds: 1.0
+
+      - action: annotate.caption
+        text: "adjust learning rate — live"
+        position: bottom
+        duration: 2.0
+
+      # Click lr slider in Controls panel (right side) and drag
+      - action: gui.click
+        x: 1680
+        y: 230
+        button: left
+
+      - action: gui.wait
+        seconds: 0.3
+
+      - action: gui.click
+        x: 1600
+        y: 230
+        button: left
+
+      - action: gui.wait
+        seconds: 0.5
+
+      # Click Apply
+      - action: gui.click
+        x: 1700
+        y: 175
+        button: left
+
+      - action: gui.wait
+        seconds: 2.5
+
+      # Mutation marker appears on chart - let it sink in
+      - action: annotate.caption
+        text: "mutation applied. curves respond."
+        position: bottom
+        duration: 2.0
+
+      - action: gui.wait
+        seconds: 2.0
+
+  - name: impact_analysis
+    description: "Expand impact analysis to show before/after"
+    actions:
+      # Click on the mutation in the Applied Mutations log to expand impact
+      - action: gui.click
+        x: 600
+        y: 520
+        button: left
+
+      - action: gui.wait
+        seconds: 1.0
+
+      - action: annotate.caption
+        text: "impact analysis: before / after / trend"
+        position: bottom
+        duration: 3.0
+
+      # Let the impact table be visible - train_loss, val_loss, grad_norm, accuracy
+      - action: gui.wait
+        seconds: 3.5
+
+  - name: loss_weights
+    description: "Adjust loss weights via sliders"
+    actions:
+      # Scroll up to controls or click weight_a slider
+      - action: gui.click
+        x: 1680
+        y: 310
+        button: left
+
+      - action: gui.wait
+        seconds: 0.3
+
+      - action: gui.click
+        x: 1720
+        y: 310
+        button: left
+
+      - action: gui.wait
+        seconds: 0.3
+
+      # Adjust weight_b
+      - action: gui.click
+        x: 1620
+        y: 345
+        button: left
+
+      - action: gui.wait
+        seconds: 0.5
+
+      # Apply
+      - action: gui.click
+        x: 1700
+        y: 175
+        button: left
+
+      - action: gui.wait
+        seconds: 1.0
+
+      - action: annotate.caption
+        text: "loss weights rebalanced. no restart."
+        position: bottom
+        duration: 2.5
+
+      - action: gui.wait
+        seconds: 2.5
+
+  - name: cleanup
+    actions:
+      - action: terminal.close
+        session: bg_server

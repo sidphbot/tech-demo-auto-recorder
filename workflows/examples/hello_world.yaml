@@ -1,0 +1,31 @@
+name: "Hello World Demo"
+description: "Simple terminal demo that runs a command and verifies output"
+version: 1
+
+settings:
+  resolution: "1920x1080"
+  framerate: 30
+  output_dir: "./output"
+  output_filename: "hello_world.mp4"
+
+segments:
+  - name: "terminal_basics"
+    description: "Open a terminal and run hello world"
+    actions:
+      - action: "terminal.open"
+        session_name: "demo"
+
+      - action: "terminal.type"
+        session: "demo"
+        text: "echo 'Hello, World!'"
+        keystroke_delay_ms: 60
+
+      - action: "terminal.wait"
+        seconds: 1.0
+
+      - action: "terminal.verify"
+        session: "demo"
+        pattern: "Hello, World!"
+
+      - action: "terminal.close"
+        session: "demo"

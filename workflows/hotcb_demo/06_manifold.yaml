@@ -1,0 +1,96 @@
+name: "hotcb Demo - Manifold"
+description: "10s: 3D PCA manifold visualization, pure eye candy"
+version: 1
+settings:
+  display: ":0"
+  resolution: "1920x1080"
+  framerate: 30
+  output_dir: "./output/hotcb_demo"
+  output_filename: "06_manifold.mp4"
+  shell: "/bin/bash"
+  recording_mode: "full_screen"
+
+segments:
+  - name: preroll
+    description: "Dashboard running with training data"
+    actions:
+      - action: recording.pause
+
+      - action: terminal.open
+        session_name: bg_server
+        working_dir: "/home/burplord/TorchHotSwapCallbacks"
+
+      - action: terminal.run
+        session: bg_server
+        command: "hotcb demo --golden --port 8421 --max-steps 2000 --step-delay 0.12 &"
+        timeout: 10
+
+      - action: terminal.wait
+        seconds: 5
+
+      - action: gui.navigate_url
+        url: "http://localhost:8421"
+        browser: "firefox"
+
+      - action: gui.wait
+        seconds: 8
+
+      - action: recording.resume
+
+  - name: manifold_view
+    description: "Navigate to Manifold tab, let the 3D viz speak"
+    actions:
+      # Click "Manifold" tab
+      - action: gui.click
+        x: 220
+        y: 50
+        button: left
+
+      - action: gui.wait
+        seconds: 2.0
+
+      # 3D PCA visualization loads — color gradient through metric space
+      # Let it breathe. No caption needed — the visual is the message.
+      - action: gui.wait
+        seconds: 2.0
+
+      # Slowly rotate the 3D view by dragging
+      - action: gui.click
+        x: 600
+        y: 350
+        button: left
+
+      - action: gui.wait
+        seconds: 0.3
+
+      # Drag to rotate
+      - action: gui.click
+        x: 700
+        y: 300
+        button: left
+
+      - action: gui.wait
+        seconds: 1.5
+
+      # Drag more
+      - action: gui.click
+        x: 550
+        y: 280
+        button: left
+
+      - action: gui.wait
+        seconds: 2.0
+
+      # Subtle caption
+      - action: annotate.caption
+        text: "metric space — mutations reshape the trajectory"
+        position: bottom
+        duration: 2.5
+
+      - action: gui.wait
+        seconds: 1.5
+
+  - name: cleanup
+    actions:
+      - action: terminal.close
+        session: bg_server

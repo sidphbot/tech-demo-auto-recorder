@@ -1,0 +1,92 @@
+name: "hotcb Demo - Hook"
+description: "6s cold open: live dashboard, slider drag, curves react"
+version: 1
+settings:
+  display: ":0"
+  resolution: "1920x1080"
+  framerate: 30
+  output_dir: "./output/hotcb_demo"
+  output_filename: "01_hook.mp4"
+  shell: "/bin/bash"
+  recording_mode: "full_screen"
+
+segments:
+  - name: setup_hidden
+    description: "Pre-roll: launch golden demo (recording paused)"
+    actions:
+      - action: recording.pause
+
+      - action: terminal.open
+        session_name: demo_server
+        working_dir: "/home/burplord/TorchHotSwapCallbacks"
+
+      - action: terminal.run
+        session: demo_server
+        command: "hotcb demo --golden --port 8421 --max-steps 2000 --step-delay 0.12 &"
+        timeout: 10
+
+      - action: terminal.wait
+        seconds: 5
+
+      - action: gui.navigate_url
+        url: "http://localhost:8421"
+        browser: "firefox"
+
+      - action: gui.wait
+        seconds: 4
+
+      # Wait for metrics to start flowing
+      - action: gui.wait
+        seconds: 6
+
+      - action: recording.resume
+
+  - name: hook
+    description: "The money shot: dashboard live, drag lr slider, curves react"
+    actions:
+      # Dashboard is live with metrics flowing - let it breathe
+      - action: gui.wait
+        seconds: 1.5
+
+      # Caption: product name
+      - action: annotate.caption
+        text: "hotcb"
+        position: bottom
+        duration: 2.0
+
+      # Click on the lr slider area in the Controls panel (right side)
+      # and drag to change the value
+      - action: gui.click
+        x: 1680
+        y: 230
+        button: left
+
+      - action: gui.wait
+        seconds: 0.3
+
+      # Drag slider to a new position (lower lr)
+      - action: gui.click
+        x: 1620
+        y: 230
+        button: left
+
+      - action: gui.wait
+        seconds: 0.5
+
+      # Click Apply button
+      - action: gui.click
+        x: 1700
+        y: 175
+        button: left
+
+      - action: gui.wait
+        seconds: 2.0
+
+      # Let the mutation marker appear and curves react
+      - action: annotate.caption
+        text: "live training control plane"
+        position: bottom
+        duration: 2.0
+
+      - action: gui.wait
+        seconds: 1.0

@@ -1,0 +1,130 @@
+name: "hotcb Demo - Recipe & Replay"
+description: "20s: save recipe, show timeline editor, replay preview, run comparison"
+version: 1
+settings:
+  display: ":0"
+  resolution: "1920x1080"
+  framerate: 30
+  output_dir: "./output/hotcb_demo"
+  output_filename: "05_recipe_replay.mp4"
+  shell: "/bin/bash"
+  recording_mode: "full_screen"
+
+segments:
+  - name: preroll
+    description: "Dashboard with some mutations already applied"
+    actions:
+      - action: recording.pause
+
+      - action: terminal.open
+        session_name: bg_server
+        working_dir: "/home/burplord/TorchHotSwapCallbacks"
+
+      - action: terminal.run
+        session: bg_server
+        command: "hotcb demo --golden --port 8421 --max-steps 2000 --step-delay 0.12 &"
+        timeout: 10
+
+      - action: terminal.wait
+        seconds: 5
+
+      - action: gui.navigate_url
+        url: "http://localhost:8421"
+        browser: "firefox"
+
+      - action: gui.wait
+        seconds: 8
+
+      - action: recording.resume
+
+  - name: save_recipe
+    description: "Click Save as Recipe in the mutations panel"
+    actions:
+      - action: gui.wait
+        seconds: 1.0
+
+      - action: annotate.caption
+        text: "every mutation recorded"
+        position: bottom
+        duration: 2.0
+
+      - action: gui.wait
+        seconds: 1.5
+
+      # Click "Save as Recipe" button in Applied Mutations panel
+      - action: gui.click
+        x: 1140
+        y: 470
+        button: left
+
+      - action: gui.wait
+        seconds: 1.5
+
+      - action: annotate.caption
+        text: "saved as recipe"
+        position: bottom
+        duration: 1.5
+
+  - name: recipe_tab
+    description: "Switch to Recipe tab — show timeline editor"
+    actions:
+      # Click "Recipe" tab in the top nav
+      - action: gui.click
+        x: 320
+        y: 50
+        button: left
+
+      - action: gui.wait
+        seconds: 1.5
+
+      # Recipe Timeline Editor is visible: step-indexed mutations
+      - action: annotate.caption
+        text: "recipe timeline: step-indexed, portable, replayable"
+        position: bottom
+        duration: 3.0
+
+      - action: gui.wait
+        seconds: 3.0
+
+      # Click "Replay Preview" button
+      - action: gui.click
+        x: 540
+        y: 90
+        button: left
+
+      - action: gui.wait
+        seconds: 2.0
+
+      - action: annotate.caption
+        text: "preview before you replay"
+        position: bottom
+        duration: 2.0
+
+      - action: gui.wait
+        seconds: 1.0
+
+  - name: compare_tab
+    description: "Switch to Compare tab — overlay two runs"
+    actions:
+      # Click "Compare" tab
+      - action: gui.click
+        x: 470
+        y: 50
+        button: left
+
+      - action: gui.wait
+        seconds: 2.0
+
+      # Two runs overlaid: baseline vs mutated, divergence visible
+      - action: annotate.caption
+        text: "baseline vs mutated — see where interventions drove convergence"
+        position: bottom
+        duration: 3.5
+
+      - action: gui.wait
+        seconds: 3.5
+
+  - name: cleanup
+    actions:
+      - action: terminal.close
+        session: bg_server
