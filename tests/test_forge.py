@@ -1,5 +1,6 @@
 """Offline behavior checks and opt-in native integration tests."""
 
+import hashlib
 import json
 import os
 import subprocess as sp
@@ -84,13 +85,13 @@ def test_pr_uses_comparison_base(monkeypatch):
         "compare/bb...aa": {
             "merge_base_commit": {"sha": "cc"},
             "files": [
-                dict(
-                    filename="main.py",
-                    additions=2,
-                    deletions=1,
-                    changes=3,
-                    patch="+def new_api():\n-pass",
-                )
+                {
+                    "filename": "main.py",
+                    "additions": 2,
+                    "deletions": 1,
+                    "changes": 3,
+                    "patch": "+def new_api():\n-pass",
+                }
             ],
         },
     }
@@ -150,7 +151,7 @@ def test_driver_manifest():
 def test_malformed_browser_step(tmp_path, monkeypatch):
     pytest.importorskip("playwright")
     path = tmp_path / "steps.json"
-    cli.write(path, dict(html="<p>Hi</p>", steps=[dict(action="eval")]))
+    cli.write(path, {"html": "<p>Hi</p>", "steps": [{"action": "eval"}]})
     with pytest.raises(ValueError, match="Unsupported"):
         cli.checked_browser(path, tmp_path)
 
@@ -193,25 +194,35 @@ def test_watch_failure_and_cache(repo, monkeypatch):
     monkeypatch.setattr(cli, "setup", lambda *_: (repo, {}))
     monkeypatch.setattr(cli, "canvas", fake)
     assert cli.main(flags) == 1 and not list(out.glob("*.json"))
-    head, base, changes = source.local(repo, None, "HEAD")
-    movie = out / ("change-" + head[:12] + ".mp4")
-    movie.write_bytes(b"checked")
-    evidence = dict(
-        scope="Source comparison only",
-        head=head,
-        base=base,
-        changes=changes,
-        planner="deterministic",
+    name, panels, evidence = source.source_review(
+        Namespace(
+            repo=str(repo), base=None, head="HEAD", offline=True, model=None, pr=None, duration=30
+        )
     )
+    movie = out / (name + ".mp4")
+    movie.write_bytes(b"checked")
+    plan = json.dumps(panels, sort_keys=True, ensure_ascii=False).encode("utf-8")
+    evidence["scenes_sha256"] = hashlib.sha256(plan).hexdigest()
+    evidence["renderer_sha256"] = cli.sha(cli.ASSETS / "review.cjs")
     for suffix in [".gif", ".srt", ".md"]:
         movie.with_suffix(suffix).touch()
     cli.write(
         movie.with_suffix(".json"),
-        dict(evidence=evidence, seconds=30, voice="silent", sha256=cli.sha(movie), models={}),
+        {
+            "evidence": evidence,
+            "seconds": 30,
+            "voice": "silent",
+            "sha256": cli.sha(movie),
+            "models": {},
+        },
     )
     assert cli.main(flags) == 0 and fake.call_count == 1
+    with monkeypatch.context() as patch:
+        panels[0]["text"] = "Updated narration."
+        patch.setattr(cli, "source_review", lambda args: (name, panels, evidence.copy()))
+        assert cli.main(flags) == 1 and fake.call_count == 2
     movie.write_bytes(b"changed")
-    assert cli.main(flags) == 1 and fake.call_count == 2
+    assert cli.main(flags) == 1 and fake.call_count == 3
 
 
 def test_no_unpinned_containers():
