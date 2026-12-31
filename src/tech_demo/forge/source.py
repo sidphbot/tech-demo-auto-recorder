@@ -21,16 +21,16 @@ def ref(value):
 
 
 def git(repo, *args, raw=False):
-    env = dict(
-        PATH=os.environ["PATH"],
-        GIT_NO_LAZY_FETCH="1",
-        GIT_NO_REPLACE_OBJECTS="1",
-        GIT_TERMINAL_PROMPT="0",
-        GIT_CONFIG_GLOBAL=os.devnull,
-        GIT_CONFIG_NOSYSTEM="1",
-        GIT_OPTIONAL_LOCKS="0",
-        GIT_ALLOW_PROTOCOL="",
-    )
+    env = {
+        "PATH": os.environ["PATH"],
+        "GIT_NO_LAZY_FETCH": "1",
+        "GIT_NO_REPLACE_OBJECTS": "1",
+        "GIT_TERMINAL_PROMPT": "0",
+        "GIT_CONFIG_GLOBAL": os.devnull,
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_OPTIONAL_LOCKS": "0",
+        "GIT_ALLOW_PROTOCOL": "",
+    }
     data = sp.check_output(
         [
             "git",
@@ -59,13 +59,13 @@ def change(name, a, b, patch):
         if m := DECL.match(line):
             declarations[line[0]].add(m[1])
     path = re.sub(r"[^a-zA-Z0-9 ./_+-]", "", name)[:160].strip() or "file"
-    return dict(
-        path=path,
-        added=int(a),
-        removed=int(b),
-        introduced=sorted(declarations["+"] - declarations["-"])[:3],
-        deleted=sorted(declarations["-"] - declarations["+"])[:3],
-    )
+    return {
+        "path": path,
+        "added": int(a),
+        "removed": int(b),
+        "introduced": sorted(declarations["+"] - declarations["-"])[:3],
+        "deleted": sorted(declarations["-"] - declarations["+"])[:3],
+    }
 
 
 def local(repo, base, head):
@@ -225,11 +225,11 @@ def source_review(args):
     b = sum(c["removed"] for c in changes)
     count = "one file" if len(changes) == 1 else f"{len(changes)} files"
     panels = [
-        dict(
-            title="What changed?",
-            rows=[head[:12], count, f"{a} additions   /   {b} deletions"],
-            text=f"This revision changes {count}. Let's inspect the diff.",
-        )
+        {
+            "title": "What changed?",
+            "rows": [head[:12], count, f"{a} additions   /   {b} deletions"],
+            "text": f"This revision changes {count}. Let's inspect the diff.",
+        }
     ]
     for c in chosen[: max(1, min(3, args.duration // 6 - 2))]:
         a, b, name = c["added"], c["removed"], c["path"]
@@ -243,18 +243,22 @@ def source_review(args):
                 if len(words) <= 32 and len(words.split()) <= 5:
                     text = f"The patch {verb} a declaration for {words}."
                 break
-        panels.append(dict(title=Path(name).name, rows=rows, text=text))
+        panels.append({"title": Path(name).name, "rows": rows, "text": text})
     panels.append(
-        dict(
-            title="What still needs checking?",
-            rows=["Source comparison", "Runtime checks pending"],
-            text="Run a behavior check before relying on these changes.",
-        )
+        {
+            "title": "What still needs checking?",
+            "rows": ["Source comparison", "Runtime checks pending"],
+            "text": "Run a behavior check before relying on these changes.",
+        }
     )
     return (
         "change-" + head[:12],
         panels,
-        dict(
-            scope="Source comparison only", head=head, base=base, changes=changes, planner=planner
-        ),
+        {
+            "scope": "Source comparison only",
+            "head": head,
+            "base": base,
+            "changes": changes,
+            "planner": planner,
+        },
     )

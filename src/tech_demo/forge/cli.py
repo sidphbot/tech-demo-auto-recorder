@@ -388,15 +388,15 @@ def finish(
     report = movie.with_suffix(".json")
     write(
         report,
-        dict(
-            seconds=length,
-            frames=length * fps,
-            cues=cues,
-            sha256=sha(movie),
-            evidence=evidence,
-            models=voice.pins if voice else {},
-            voice=voice.voice if voice else ("mixed" if audio else "silent"),
-        ),
+        {
+            "seconds": length,
+            "frames": length * fps,
+            "cues": cues,
+            "sha256": sha(movie),
+            "evidence": evidence,
+            "models": voice.pins if voice else {},
+            "voice": voice.voice if voice else ("mixed" if audio else "silent"),
+        },
     )
     (out / report.name).unlink(missing_ok=True)
     for path in [*files, md, report]:
@@ -560,19 +560,19 @@ def checked_browser(recipe, folder):
                 require(page.url == origin and len(ctx.pages) == 1, "Unexpected navigation")
                 page.screenshot(path=str(folder / f"frame{i}.png"), animations="disabled")
                 panels.append(
-                    dict(
-                        title=step["heading"],
-                        text=step.get("narration", step["expect"]),
-                        picture=True,
-                        rows=[action, step["expect"], "Passed"],
-                    )
+                    {
+                        "title": step["heading"],
+                        "text": step.get("narration", step["expect"]),
+                        "picture": True,
+                        "rows": [action, step["expect"], "Passed"],
+                    }
                 )
         finally:
             browser.close()
     return (
         "browser-demo",
         panels,
-        dict(scope="Checked browser fixture", playwright=PW, chromium=CHROME),
+        {"scope": "Checked browser fixture", "playwright": PW, "chromium": CHROME},
     )
 
 
@@ -599,6 +599,12 @@ def generate(args, folder, modules, voice):
     require(
         4 * len(panels) <= length <= 180, "Use four or more seconds per scene, 180 seconds maximum"
     )
+    # A model can select different scenes for the same commit, and a template
+    # update can change the video without changing the source comparison.
+    if not args.workflow:
+        plan = json.dumps(panels, sort_keys=True, ensure_ascii=False).encode("utf-8")
+        evidence["scenes_sha256"] = hashlib.sha256(plan).hexdigest()
+        evidence["renderer_sha256"] = sha(ASSETS / "review.cjs")
     movie = args.out / (key + ".mp4")
     report = movie.with_suffix(".json")
     if args.command == "watch" and report.is_file() and movie.is_file():
@@ -617,7 +623,7 @@ def generate(args, folder, modules, voice):
         ):
             print("Already verified", key, flush=True)
             return
-    write(folder / "panels.json", dict(panels=panels, seconds=length, scope=evidence["scope"]))
+    write(folder / "panels.json", {"panels": panels, "seconds": length, "scope": evidence["scope"]})
     shutil.copyfile(ASSETS / "review.cjs", folder / "review.cjs")
     raw = folder / "source.mp4"
     canvas(folder, modules, ["review.cjs"], raw, 24, "1920x1080")
@@ -753,7 +759,16 @@ def main(argv=None):
         return run(argv)
     except KeyboardInterrupt:
         return 130
-    except Exception as exc:
+    except (
+        OSError,
+        ValueError,
+        RuntimeError,
+        ImportError,
+        KeyError,
+        TypeError,
+        sp.SubprocessError,
+        importlib.metadata.PackageNotFoundError,
+    ) as exc:
         print(f"DemoForge stopped. {exc}", file=sys.stderr)
         return 1
 

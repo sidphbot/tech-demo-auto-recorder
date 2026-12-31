@@ -104,15 +104,15 @@ def checked_cli(args):
                         f"CLI check {i + 1} failed. Exit {result.returncode}, expected {step.status}. Check the expected text and image."
                     )
             panels.append(
-                dict(
-                    title=step.heading,
-                    text=step.narration
+                {
+                    "title": step.heading,
+                    "text": step.narration
                     or f"The command returned {step.status} and printed the expected text.",
-                    rows=[step.argv[0], step.expect, "Exit code " + str(step.status)],
-                )
+                    "rows": [step.argv[0], step.expect, "Exit code " + str(step.status)],
+                }
             )
     return (
         "cli-" + head[:12],
         panels,
-        dict(scope="Rootless Podman / checked CLI", image=args.image, head=head),
+        {"scope": "Rootless Podman / checked CLI", "image": args.image, "head": head},
     )
