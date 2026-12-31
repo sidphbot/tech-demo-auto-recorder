@@ -25,7 +25,7 @@ def clean(text, n=110):
     return " ".join(str(text).split())[:n]
 
 
-def sandbox(src, argv, dest, runtime=False):
+def isolated_argv(src, argv, dest, runtime=False):
     """Expose just an isolated working copy, runtime and a bounded output directory."""
     args = [
         "unshare",
@@ -131,6 +131,11 @@ def sandbox(src, argv, dest, runtime=False):
         "--",
         *argv,
     ]
+    return args, env
+
+
+def sandbox(src, argv, dest, runtime=False):
+    args, env = isolated_argv(src, argv, dest, runtime)
     with tempfile.TemporaryFile() as logs:
         result = sp.run(
             args,
@@ -421,6 +426,7 @@ def serve(root, route):
             and file.suffix.lower()
             in {
                 ".html",
+                ".htm",
                 ".js",
                 ".mjs",
                 ".css",
@@ -444,7 +450,7 @@ def serve(root, route):
                 body=file.read_bytes(),
                 content_type=mime or "application/octet-stream",
                 headers={
-                    "Content-Security-Policy": "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'"
+                    "Content-Security-Policy": "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; form-action 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'"
                 },
             )
     return route.abort()

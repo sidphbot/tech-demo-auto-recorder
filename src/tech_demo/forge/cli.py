@@ -414,6 +414,7 @@ def finish(
 
 
 def reproduce(args, folder, modules, voice):
+    print("Checking local examples and preparing the renderer", flush=True)
     prepare(folder, modules)
     scripts = read(ASSETS / "narration.json")
     ideas = {x["id"]: x for x in read(ASSETS / "ideas.json")}
@@ -433,6 +434,7 @@ def reproduce(args, folder, modules, voice):
                     piece = folder / f"part{i}.mp4"
                     canvas(folder, modules, ["display.cjs", key, str(i)], piece, fps, "1920x1080")
                     pieces.append(piece)
+                    print(f"{key}    Scene {i + 1} of 4 rendered", flush=True)
                 join(folder, pieces, raw)
                 scenes = [
                     (a, 25 if i == 3 else 6 * (i + 1), text) for i, (a, _, text) in enumerate(item)
@@ -454,6 +456,7 @@ def reproduce(args, folder, modules, voice):
                     "source": item["source"],
                 }
                 speaker = None
+            print(f"{key}    Assembling {length}s of video and checking output", flush=True)
             mp4, cues = finish(
                 folder,
                 args.out,
@@ -680,12 +683,18 @@ def run(argv=None):
             "watch",
             "audit",
             "product",
+            "explore",
         ],
     )
     parser.add_argument(
         "--product",
         action="store_true",
         help="Include local product mode for setup, doctor or watch",
+    )
+    parser.add_argument(
+        "--explore",
+        action="store_true",
+        help="Explore and record live sessions in watch, setup or doctor",
     )
     parser.add_argument("--browser", action="store_true", help="Include browser in setup or doctor")
     parser.add_argument("--offline", action="store_true")
@@ -710,7 +719,17 @@ def run(argv=None):
         not args.product or args.command in ("watch", "doctor", "setup"),
         "Use --product with setup, doctor or watch",
     )
-    product_run = args.command == "product" or (args.command == "watch" and args.product)
+    require(
+        not args.explore or (not args.product and args.command in ("watch", "doctor", "setup")),
+        "Use --explore with watch, doctor or setup",
+    )
+    exploring = args.command == "explore" or (args.command == "watch" and args.explore)
+    require(
+        not exploring or args.duration is None, "Screen recording duration follows real actions"
+    )
+    product_run = (
+        exploring or args.command == "product" or (args.command == "watch" and args.product)
+    )
     if product_run:
         from . import product
 
@@ -764,7 +783,7 @@ def run(argv=None):
             require(shutil.which(tool), "Missing program " + tool)
     modules, pins = setup(args.offline or args.command == "doctor", name)
     if args.command in ("setup", "doctor"):
-        if args.product:
+        if args.product or args.explore:
             from .director import check_assets
 
             check_driver()
@@ -803,7 +822,11 @@ def run(argv=None):
     while True:
         try:
             with tempfile.TemporaryDirectory(dir=args.out) as temp:
-                if product_run:
+                if exploring:
+                    from . import explore
+
+                    explore.produce(args, Path(temp), modules, voice)
+                elif product_run:
                     product.produce(args, Path(temp), modules, voice)
                 elif args.command == "reproduce":
                     reproduce(args, Path(temp), modules, voice)
