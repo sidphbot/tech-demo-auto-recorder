@@ -2,6 +2,31 @@
 
 Generate a narrated demo from a Git change, a checked workflow or one of the bundled stories. DemoForge runs headlessly on a CPU. The original `tech-demo` desktop recorder still runs trusted YAML workflows.
 
+## Record a product automatically
+
+Run `explore` on a trusted local Git repository. The command looks for a useful interaction and records an actual Chromium viewport at 1440 × 864 and 24 fps. For a CLI it opens an xterm.js session connected to a local PTY, runs an example and inspects the outputs. There is no per-project workflow file.
+
+Use the Linux prerequisites below. From the DemoForge checkout run
+
+```bash
+uv sync --locked --extra forge --extra browser
+source .venv/bin/activate
+demoforge setup --explore
+demoforge doctor --explore --offline
+demoforge explore --repo ../example-app --offline --out demos/app
+demoforge explore --repo . --offline --out demos/self
+demoforge watch --explore --repo ../example-app --offline --out demos/app --interval 300
+```
+
+Setup downloads the local models, browser and terminal dependencies once. Re-run setup when upgrading. After setup, the entire run operates in a network namespace. The same models, sandbox requirements and Git snapshot limits described below apply. Use `--voice warm` for the alternative Kokoro voice. Each video follows the observed task length. Use `--head` to select a commit. Watch mode skips matching verified outputs and never fetches or publishes.
+
+- **Web discovery** looks for a static page or a local Node build writing to `dist`. MiniLM ranks candidates and Qwen selects a tutorial or a visible control. Numbered or bulleted steps in the repo can guide the run. Without a guide it tries bounded form inputs, buttons, tabs, checkboxes and selectors. It inspects actual DOM changes after each action and records a fresh replay, checking each result. A cursor follows the real pointer events.
+- **CLI discovery** checks documentation, console scripts, package scripts and example files. It ranks local commands, tries up to three and requires a successful exit with visible output. The terminal accepts only the chosen command. The program runs via a validated argument list, with no shell or installation hooks. It can use the installed Python and Node runtimes. Supported outputs include text, images and short H.264 MP4s. The file viewer opens the actual export. It checks playback progress and validates associated DemoForge receipts when present.
+- **Outputs** include the uncut silent `*-Live-Raw.webm`, paced `*-Live.mp4`, SRT, GIF, Markdown and JSON. The video editor uses recorded intervals, speeds up or slows down actions, and can skip long processing waits. Qwen chooses narration from alternatives grounded in observed state. Kokoro synthesizes speech. A verified preview may use its own audio. The JSON includes the commit, model choices, state changes or process output, clock markers, cuts and file hashes. Raw footage and logs can contain what the app displays. Keep them private until reviewed.
+- **Limits** include 16 browser actions and six verified steps. This targets self-contained web apps and documented offline commands. It cannot drive a native desktop, install missing dependencies, sign in, call a live backend or guarantee an interesting path. It can stop after a partially successful journey. Review the JSON to see what was demonstrated. If discovery finds no usable result it fails. Use separate output folders and check exit status, since earlier files may remain. Only use trusted repos and clean test data in a disposable environment. These restrictions do not make arbitrary downloaded code safe.
+
+The existing `product` mode below remains available for directed camera moves and illustrated edits.
+
 ## Film a working product
 
 Product mode chooses a runnable example from a **trusted local Git commit**. It checks the result, directs the camera, speaks the script with Kokoro and exports a 1080p film. No external API or paid inference is involved. It will stop if it cannot prove the interaction. Use `generate` for a source review or a manually specified workflow.

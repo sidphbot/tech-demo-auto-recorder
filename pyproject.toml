@@ -41,4 +41,4 @@ markers = [
 ]
 
 [tool.setuptools.package-data]
-"tech_demo.forge" = ["assets/*.py", "assets/*.json", "assets/*.cjs"]
+"tech_demo.forge" = ["assets/*.py", "assets/*.json", "assets/*.cjs", "assets/*.html"]
