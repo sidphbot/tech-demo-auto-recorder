@@ -151,3 +151,22 @@ def test_preview_rejects_symlink(tmp_path):
 def test_no_recipe(tmp_path):
     with pytest.raises(ValueError, match="local repository"):
         cli.run(["explore", "--repo", str(tmp_path), "--workflow", "script.json"])
+
+
+def test_cuts_keep_frame_clock(tmp_path, monkeypatch):
+    import shutil
+    import subprocess
+
+    if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
+        pytest.skip("Needs FFmpeg and ffprobe")
+    raw = tmp_path / "input.webm"
+    cli.ff("-f", "lavfi", "-i", "testsrc2=s=160x96:r=24:d=5", "-c:v", "libvpx", raw)
+    monkeypatch.setattr(reel, "durations", lambda *args: [1.01, 1.53, 1.77])
+    movie, _, length, cuts = reel.edit(
+        tmp_path, raw, 0, ["a", "b", "c"], [(0, 1.3), (1.3, 3.2), (3.2, 4.9)], None, None
+    )
+    stream = json.loads(
+        subprocess.check_output(["ffprobe", "-v", "error", "-show_streams", "-of", "json", movie])
+    )["streams"][0]
+    assert int(stream["nb_frames"]) == length * 24 == sum(c["frames"] for c in cuts)
+    assert abs(float(stream["duration"]) - length) < 0.01
