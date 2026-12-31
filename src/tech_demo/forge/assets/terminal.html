@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Local terminal</title>
+<link rel="stylesheet" href="/xterm.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0d1523;color:#f1f5f9;font-family:"DejaVu Sans",sans-serif}
+header{height:86px;background:#162337;border-bottom:1px solid #2a3a50;display:flex;align-items:center;padding:0 40px;gap:22px}
+header b{font-size:27px;letter-spacing:-.6px}
+header span{font-size:20px;color:#a8bed6}
+header strong{margin-left:auto;font:18px monospace;color:#6be0c4}
+header svg{width:42px}
+#surface{padding:42px 38px;height:680px}
+footer{display:flex;align-items:center;gap:16px;height:98px;border-top:1px solid #314151;padding:0 38px;color:#9fb6cf;font-size:19px;overflow:hidden}
+button{color:#d9e7f7;font-size:20px;padding:13px 20px;background:#1f3048;border-radius:10px;border:1px solid #39516b;cursor:pointer}
+button:hover,button:focus-visible{background:#324d68}
+button.active{background:#82edd1;color:#102637;border-color:transparent}
+main{position:absolute;inset:86px 0 98px;background:#09101c;display:grid;place-items:center}
+main[hidden]{display:none}
+video, img{max-width:100%;max-height:680px;height:100%}
+pre{white-space:pre-wrap;overflow:auto;width:100%;max-height:680px;padding:18px 68px;margin:0;font:25px/1.53 "DejaVu Sans Mono",monospace}
+</style>
+<header><svg viewBox="0 0 44 44"><rect width="44" height="44" rx="10" fill="#82edd1"/><path d="M10 13l9 9-9 9m11-2h12" stroke="#142538" fill="none" stroke-width="3"/></svg><b id="name"></b><span id="tab">Terminal</span><strong id="status">LOCAL SESSION</strong></header>
+<div id="surface"></div>
+<main hidden id="player"></main>
+<footer id="files"><span id="state">Waiting for output</span></footer>
+<script src="/xterm.js"></script>
+<script>
+const $=s=>document.querySelector(s)
+const term=new Terminal({cols:92,rows:18,fontSize:24,lineHeight:1.32,fontFamily:'DejaVu Sans Mono',cursorBlink:true,
+  theme:{background:'#0d1523',foreground:'#e7eef8',cursor:'#82edd1',green:'#82edd1',brightGreen:'#82edd1',cyan:'#71c8fd',brightCyan:'#71c8fd'}})
+term.open($('#surface'));term.focus()
+term.onData(text=>window.inputKeys(text))
+window.writeData=data=>new Promise(resolve=>term.write(data,resolve))
+window.showFiles=items=>{
+ $('#files').replaceChildren()
+ for(const item of [{name:"Terminal"},...items]){
+  let button=document.createElement("button")
+  button.textContent=item.name
+  if(!item.path)button.className='active'
+  button.onclick=()=>{
+   for (let b of $('#files').children)b.className=''
+   button.className='active'
+   $('#tab').textContent=item.name
+   const player=$('#player');player.replaceChildren();player.hidden=!item.path
+   if(!item.path){term.focus();return}
+   let element=document.createElement(item.type)
+   if(item.type==='pre')element.textContent=item.text
+   else{element.src=item.path; if(item.type==='video'){element.controls=true;element.muted=true;element.preload="auto"}}
+   player.append(element)
+  }
+  $('#files').append(button)
+ }
+}
+</script>
+</html>

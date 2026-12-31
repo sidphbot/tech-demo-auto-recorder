@@ -3,9 +3,10 @@
   "version": "1.0.0",
   "private": true,
   "dependencies": {
-    "@napi-rs/canvas": "0.1.100",
     "@expo-google-fonts/dm-mono": "0.4.2",
     "@expo-google-fonts/inter": "0.4.3",
-    "@expo-google-fonts/space-grotesk": "0.4.1"
+    "@expo-google-fonts/space-grotesk": "0.4.1",
+    "@napi-rs/canvas": "0.1.100",
+    "@xterm/xterm": "6.0.0"
   }
 }
