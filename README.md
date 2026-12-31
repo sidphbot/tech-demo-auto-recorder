@@ -2,6 +2,43 @@
 
 Generate a narrated demo from a Git change, a checked workflow or one of the bundled stories. DemoForge runs headlessly on a CPU. The original `tech-demo` desktop recorder still runs trusted YAML workflows.
 
+## Film a working product
+
+Product mode chooses a runnable example from a **trusted local Git commit**. It checks the result, directs the camera, speaks the script with Kokoro and exports a 1080p film. No external API or paid inference is involved. It will stop if it cannot prove the interaction. Use `generate` for a source review or a manually specified workflow.
+
+Use a non-root Linux x86-64 environment with AVX2, Python 3.12, Git, uv, Node 24, npm, FFmpeg with libx264 and AAC, ffprobe, bubblewrap, util-linux and Chromium runtime libraries. User and network namespaces and Chromium sandboxing must be allowed. Use a disposable Linux VM if your host restricts these features. From this checkout run
+
+```bash
+uv sync --locked --extra forge --extra browser
+source .venv/bin/activate
+demoforge setup --product
+demoforge doctor --product --offline
+
+# Use a sibling checkout, or point the same command at this repository.
+demoforge product --repo ../example-app --offline --out demos/app
+demoforge product --repo . --offline --out demos/self
+
+# Poll committed changes. Use --once to check once and exit.
+demoforge watch --product --repo ../example-app --offline --out demos/app --interval 300
+```
+
+Setup downloads about 1.9 GB for the full cache. Keep several GB of temporary space available. It verifies model files and the extracted llama.cpp and Chromium packages by SHA-256. Product mode uses its own Chromium cache with Playwright 1.66.1 and Chromium 161.0.8219.4. The separate JSON browser workflow still uses `setup --browser`. No GPU is required.
+
+- **Discovery** reads committed files from `--head` (default `HEAD`). It skips symlinks, Python bytecode and common environment and key files. Use clean demo data. The snapshot is limited to 2,000 files and 50 MB. Uncommitted edits are ignored.
+- **Planning** uses quantized [MiniLM](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) to rank candidates. Local [Qwen2.5 1.5B Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF) via [llama.cpp](https://github.com/ggml-org/llama.cpp) picks the example and chooses lines from narration options filled with measured facts. Its output is restricted to indices and letters. The adapters supply the actions and shot types.
+- **Capture** supports the two interfaces below. The entire product run uses a network namespace. The build or command runs in bubblewrap with a read-only source tree, temporary storage and an export directory. The web adapter uses an ephemeral Chromium context, local request routing and a blocked external network. These precautions are for repositories you trust. Do not run untrusted code or include private data in the app, documentation, installed environment or tracked files.
+- **Editing** uses the actual browser captures or frames from the exported movie. Zooms, pointer movement, terminal text and annotations are rendered from the observations. Timing follows speech. Omit `--duration` for automatic fitting. Use `--voice warm` to change the narrator. The embedded example retains its own audio.
+- **Verification** decodes the final MP4, checks duration, frames, an audible track and subtitles, and records the output digest. The output folder also contains a GIF, SRT, Markdown draft, JSON receipt with commit, choices, timings and measurements, and an evidence directory with captures or the original export. Matching names are replaced on success. Use a separate directory for each repo. A failed run may leave an older output in place, so always check the exit code and revision. Nothing is published.
+
+### Supported products
+
+**Local web apps** need static HTML or a dependency-free `node path/to/build.mjs` style build writing to `dist`. The app must expose a labeled numeric input, a visible list that gets shorter at a smaller value and a reversible result. Example cards can be hash links with headings. Of up to 60 cards, the planner tries up to five. If an editor shows a unique numeric assignment matching the label, the adapter edits it in the source and checks that the original input, list and totals return. Otherwise it restores the input. The original source checkout stays unchanged.
+
+**Python video exporters** need a console script in `pyproject.toml` and a documented command of the form `tool subcommand --only example [--voice name] --offline`. The example must accept `--out` and produce one H.264 MP4 with sound, subtitles, a GIF, SRT, Markdown and a matching DemoForge JSON receipt. The process uses the snapshot's entry point and the already installed dependencies. The self-demo runs a bundled example afresh. If the example uses archived evidence, the newly rendered movie retains that provenance. This interface takes precedence when both types are present.
+
+Sign-ins, live services, arbitrary terminal tasks and other app structures require another adapter or a checked workflow. The watcher polls locally while it runs, without fetching or publishing. Rerun `product` after updating the engine or assets to force a fresh edit.
+
+
 ## Rebuild all 13 demos
 
 Use Linux or WSL2 with Python 3.12, Git, uv, Node 24, npm, FFmpeg with libx264 and AAC, and ffprobe. From the repository root, run
@@ -84,6 +121,7 @@ uv sync --locked --all-extras
 python -m pytest -q
 DEMOFORGE_RENDER_TEST=1 python -m pytest -q tests/test_forge.py
 DEMOFORGE_BROWSER_TEST=1 python -m pytest -q tests/test_forge.py
+DEMOFORGE_PRODUCT_TEST=1 python -m pytest -q tests/test_product.py
 demoforge audit
 ```
 
