@@ -1,0 +1,212 @@
+[
+  {
+    "id": "inngest",
+    "name": "Inngest",
+    "feature": "Durable execution",
+    "color": "#d4b8ff",
+    "source": "https://www.inngest.com/docs/learn/how-functions-are-executed",
+    "beats": [
+      [
+        "The render finished. Email failed.",
+        "A report is ready, but the delivery step hits a timeout."
+      ],
+      [
+        "Keep the finished work.",
+        "Inngest reuses the saved result from the render step."
+      ],
+      [
+        "Only delivery runs again.",
+        "The retry succeeds. The report was rendered just once."
+      ]
+    ]
+  },
+  {
+    "id": "firecrawl",
+    "name": "Firecrawl",
+    "feature": "Scrape response metadata",
+    "color": "#ffb273",
+    "source": "https://docs.firecrawl.dev/features/scrape",
+    "beats": [
+      [
+        "The API says 200.",
+        "Firecrawl processed the scrape request successfully."
+      ],
+      [
+        "The page says 404.",
+        "The target site returned a missing page."
+      ],
+      [
+        "Check both status codes.",
+        "Read the page status before you index the result."
+      ]
+    ]
+  },
+  {
+    "id": "resend",
+    "name": "Resend",
+    "feature": "Idempotency keys",
+    "color": "#b9d1ff",
+    "source": "https://resend.com/docs/dashboard/emails/idempotency-keys",
+    "beats": [
+      [
+        "Did the receipt go out?",
+        "The send succeeds, but the client misses the response."
+      ],
+      [
+        "Retry with the same key.",
+        "Repeat the identical request within 24 hours."
+      ],
+      [
+        "Two requests. One send.",
+        "Resend returns the original response and skips a second email."
+      ]
+    ]
+  },
+  {
+    "id": "knock",
+    "name": "Knock",
+    "feature": "Notification batching",
+    "color": "#ffb49a",
+    "source": "https://docs.knock.app/designing-workflows/batch-function",
+    "beats": [
+      [
+        "Five comments in a minute.",
+        "They’re all on the same thread, for the same recipient."
+      ],
+      [
+        "Collect them in one batch.",
+        "Group by thread and let the five-minute window close."
+      ],
+      [
+        "One email catches you up.",
+        "The next step sends a summary of all five comments."
+      ]
+    ]
+  },
+  {
+    "id": "trigger",
+    "name": "Trigger.dev",
+    "feature": "Waitpoint tokens",
+    "color": "#9cefc1",
+    "source": "https://trigger.dev/docs/wait-for-token",
+    "beats": [
+      [
+        "Who approves the refund?",
+        "The task prepares a proposal and creates a waitpoint token."
+      ],
+      [
+        "Pause for a reviewer.",
+        "The run waits for a decision without using compute."
+      ],
+      [
+        "The same run resumes.",
+        "The reviewer completes the token. The task receives approval."
+      ]
+    ]
+  },
+  {
+    "id": "hookdeck",
+    "name": "Hookdeck",
+    "feature": "Manual retries",
+    "color": "#92e2f5",
+    "source": "https://hookdeck.com/docs/retries",
+    "beats": [
+      [
+        "The webhook hit a 503.",
+        "A retry is scheduled for an unavailable destination."
+      ],
+      [
+        "The endpoint is back.",
+        "Retry the same event manually before the next attempt."
+      ],
+      [
+        "Delivery succeeds.",
+        "Hookdeck cancels the remaining automatic retries for this event."
+      ]
+    ]
+  },
+  {
+    "id": "dub",
+    "name": "Dub",
+    "feature": "Device targeting",
+    "color": "#ffc785",
+    "source": "https://dub.co/help/article/device-targeting",
+    "beats": [
+      [
+        "One link for the app launch.",
+        "Two people open the same short link on different devices."
+      ],
+      [
+        "Set each destination.",
+        "Choose an iOS URL and an Android URL in the link builder."
+      ],
+      [
+        "Each phone gets its own store.",
+        "The short link stays the same on both devices."
+      ]
+    ]
+  },
+  {
+    "id": "mintlify",
+    "name": "Mintlify",
+    "feature": "OpenAPI reference",
+    "color": "#92efc7",
+    "source": "https://www.mintlify.com/docs/api-playground/openapi-setup",
+    "beats": [
+      [
+        "A new endpoint just shipped.",
+        "The API now supports looking up a single order."
+      ],
+      [
+        "Update the connected spec.",
+        "Add the order path and its parameter to OpenAPI."
+      ],
+      [
+        "The docs gain a new page.",
+        "Mintlify generates the reference, example and playground."
+      ]
+    ]
+  },
+  {
+    "id": "browserbase",
+    "name": "Browserbase",
+    "feature": "Session replay",
+    "color": "#ffad96",
+    "source": "https://docs.browserbase.com/features/session-replay",
+    "beats": [
+      [
+        "The job stalled. Why?",
+        "The first tab looks fine in the completed browser session."
+      ],
+      [
+        "Replay the second tab.",
+        "Each recorded page has its own video playlist."
+      ],
+      [
+        "There’s the missing field.",
+        "The recording shows why this sample form never advanced."
+      ]
+    ]
+  },
+  {
+    "id": "checkly",
+    "name": "Checkly",
+    "feature": "Alert retries",
+    "color": "#add6ff",
+    "source": "https://www.checklyhq.com/docs/communicate/alerts/retries/",
+    "beats": [
+      [
+        "The first check fails.",
+        "This endpoint returns 503 during a brief restart."
+      ],
+      [
+        "Wait five seconds.",
+        "This scheduled check has one retry after a fixed delay."
+      ],
+      [
+        "The retry passes.",
+        "The endpoint is responding again when Checkly checks it."
+      ]
+    ]
+  }
+]

@@ -1,0 +1,68 @@
+{
+  "hotcb": [
+    [
+      0.25,
+      5.75,
+      "Watch the learning rate at step ten. The live run changes. The replay doesn't."
+    ],
+    [
+      6.2,
+      11.8,
+      "Look inside the recipe. It saved the step, but left out the new rate."
+    ],
+    [
+      12.15,
+      17.8,
+      "With this local patch, the exporter copies the value that actually took effect."
+    ],
+    [
+      18.3,
+      24.5,
+      "Now both runs hit 0.003 at step ten. Both branches passed."
+    ]
+  ],
+  "fastapi": [
+    [
+      0.25,
+      2.48,
+      "What happens if I order zero tickets?"
+    ],
+    [
+      6.2,
+      11.75,
+      "The server rejects the request. The error points straight to the quantity field."
+    ],
+    [
+      12.15,
+      17.7,
+      "Our rule says at least one ticket. I'll change the quantity to two."
+    ],
+    [
+      18.2,
+      24.45,
+      "This time the order goes through. Check the response. Two tickets, and just one order."
+    ]
+  ],
+  "uv": [
+    [
+      0.45,
+      3.8,
+      "I bumped the project version, but I forgot to update the lock file."
+    ],
+    [
+      6.2,
+      11.7,
+      "Run the lock check. It catches the mismatch and leaves both files alone."
+    ],
+    [
+      12.2,
+      17.7,
+      "Now I'll run uv lock. Watch the version in the lock file change."
+    ],
+    [
+      19,
+      24.5,
+      "Let's run the exact same check again. Exit code zero."
+    ]
+  ]
+}

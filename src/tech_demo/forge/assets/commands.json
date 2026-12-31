@@ -1,0 +1,7 @@
+{
+  "type": "cli",
+  "steps": [
+    {"heading":"Look up the recorder","argv":["python","-c","import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['project']['scripts']['tech-demo'])"],"expect":"tech_demo.cli:app","narration":"The original desktop recorder is still available."},
+    {"heading":"Find the new command","argv":["python","-c","import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['project']['scripts']['demoforge'])"],"expect":"tech_demo.forge.cli:main","narration":"DemoForge has its own command for automated builds."}
+  ]
+}

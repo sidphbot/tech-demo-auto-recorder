@@ -1,0 +1,8 @@
+{
+  "type": "browser",
+  "html": "<!doctype html><meta charset=utf-8><style>body{background:#e5fff2;font:50px system-ui;text-align:center;padding:80px}button{background:#153332;color:white;border:0;border-radius:20px;padding:25px 80px;font:42px system-ui}</style><h1>Items in basket</h1><p id='count'>0 items</p><button onclick=\"document.querySelector('#count').textContent='1 item'\">Add one</button>",
+  "steps": [
+    {"heading":"Start with an empty basket","target":"#count","expect":"0 items","narration":"The basket starts empty."},
+    {"heading":"Add an item","action":"click","selector":"button","target":"#count","expect":"1 item","narration":"After one click, the basket shows one item."}
+  ]
+}

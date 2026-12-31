@@ -1,0 +1,34 @@
+{
+  "master-before": [
+    "env_only           initial=0.01  final=0.01  events=[(10, 'failed', 'no_mutable_state')]",
+    "bound              initial=0.01  final=0.003  events=[(10, 'applied', None)]",
+    "Exported recipe: [{\"at\": {\"step\": 10, \"event\": \"train_step_end\"}, \"module\": \"opt\", \"op\": \"set_params\", \"id\": \"main\"}]",
+    "export_replay      initial=0.01  final=0.01  events=[(10, 'failed', 'no_params')]",
+    "FAIL: live and replay differ. Testing a separate control recipe.",
+    "explicit_params    initial=0.01  final=0.003  events=[(10, 'applied', None)]",
+    "Control matches live: True"
+  ],
+  "autopilot-before": [
+    "env_only           initial=0.01  final=0.01  events=[(10, 'failed', 'no_mutable_state')]",
+    "bound              initial=0.01  final=0.003  events=[(10, 'applied', None)]",
+    "Exported recipe: [{\"at\": {\"step\": 10, \"event\": \"train_step_end\"}, \"module\": \"opt\", \"op\": \"set_params\", \"id\": \"main\"}]",
+    "export_replay      initial=0.01  final=0.01  events=[(10, 'failed', 'no_params')]",
+    "FAIL: live and replay differ. Testing a separate control recipe.",
+    "explicit_params    initial=0.01  final=0.003  events=[(10, 'applied', None)]",
+    "Control matches live: True"
+  ],
+  "master-after": [
+    "env_only           initial=0.01  final=0.01  events=[(10, 'failed', 'no_mutable_state')]",
+    "bound              initial=0.01  final=0.003  events=[(10, 'applied', None)]",
+    "Exported recipe: [{\"at\": {\"step\": 10, \"event\": \"train_step_end\"}, \"module\": \"opt\", \"op\": \"set_params\", \"id\": \"main\", \"params\": {\"lr\": 0.003}}]",
+    "export_replay      initial=0.01  final=0.003  events=[(10, 'applied', None)]",
+    "PASS: live and exported learning-rate sequences and decisions match."
+  ],
+  "autopilot-after": [
+    "env_only           initial=0.01  final=0.01  events=[(10, 'failed', 'no_mutable_state')]",
+    "bound              initial=0.01  final=0.003  events=[(10, 'applied', None)]",
+    "Exported recipe: [{\"at\": {\"step\": 10, \"event\": \"train_step_end\"}, \"module\": \"opt\", \"op\": \"set_params\", \"id\": \"main\", \"params\": {\"lr\": 0.003}}]",
+    "export_replay      initial=0.01  final=0.003  events=[(10, 'applied', None)]",
+    "PASS: live and exported learning-rate sequences and decisions match."
+  ]
+}
