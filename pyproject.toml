@@ -15,12 +15,16 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+forge = ["fastapi==0.141.1", "httpx==0.28.1", "uv==0.13.15", "kokoro-onnx==0.7.0", "soundfile==0.14.0"]
+browser = ["playwright==1.66.1"]
+
 dev = [
     "pytest>=7.0",
     "pytest-cov>=4.0",
 ]
 
 [project.scripts]
+demoforge = "tech_demo.forge.cli:main"
 tech-demo = "tech_demo.cli:app"
 
 [build-system]
@@ -35,3 +39,6 @@ testpaths = ["tests"]
 markers = [
     "integration: requires X11 display and system tools",
 ]
+
+[tool.setuptools.package-data]
+"tech_demo.forge" = ["assets/*.py", "assets/*.json", "assets/*.cjs"]
