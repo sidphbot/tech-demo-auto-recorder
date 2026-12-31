@@ -181,9 +181,15 @@ class Narrator:
                 ff("-f", "lavfi", "-i", "flite=textfile=speech.txt:voice=slt", part, cwd=d)
             else:
                 if self.model is None:
+                    import onnxruntime as rt
                     from kokoro_onnx import Kokoro
 
-                    self.model = Kokoro(*(str(CACHE / key) for key in PINS))
+                    options = rt.SessionOptions()
+                    options.intra_op_num_threads = 3
+                    session = rt.InferenceSession(
+                        str(CACHE / "kokoro-v1.0.onnx"), options, providers=["CPUExecutionProvider"]
+                    )
+                    self.model = Kokoro.from_session(session, str(CACHE / "voices-v1.0.bin"))
                 data, rate = self.model.create(
                     spoken,
                     voice=self.voice,
@@ -665,7 +671,21 @@ def audit():
 def run(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "command", choices=["setup", "doctor", "reproduce", "generate", "watch", "audit"]
+        "command",
+        choices=[
+            "setup",
+            "doctor",
+            "reproduce",
+            "generate",
+            "watch",
+            "audit",
+            "product",
+        ],
+    )
+    parser.add_argument(
+        "--product",
+        action="store_true",
+        help="Include local product mode for setup, doctor or watch",
     )
     parser.add_argument("--browser", action="store_true", help="Include browser in setup or doctor")
     parser.add_argument("--offline", action="store_true")
@@ -681,17 +701,45 @@ def run(argv=None):
     parser.add_argument("--base")
     parser.add_argument("--head", default="HEAD")
     parser.add_argument("--workflow", type=Path)
-    parser.add_argument("--duration", type=int, default=30)
+    parser.add_argument("--duration", type=int)
     parser.add_argument("--interval", type=int, default=300)
     parser.add_argument("--once", action="store_true")
     parser.add_argument("--verify", action="store_true", help="All builds are always checked")
     args = parser.parse_args(argv)
+    require(
+        not args.product or args.command in ("watch", "doctor", "setup"),
+        "Use --product with setup, doctor or watch",
+    )
+    product_run = args.command == "product" or (args.command == "watch" and args.product)
+    if product_run:
+        from . import product
+
+        require(
+            not args.pr
+            and not args.workflow
+            and not args.base
+            and not args.model
+            and not args.image
+            and args.only == "all",
+            "Use a local repository and optional --head for product mode",
+        )
+        if os.environ.get("DEMOFORGE_ISOLATED") != "1":
+            return product.isolate(sys.argv[1:] if argv is None else argv)
+        args.offline = True
+    elif args.duration is None:
+        args.duration = 30
     if args.command == "audit":
         require(not args.offline, "Audit needs access to package advisories")
         return audit()
-    require(4 <= args.duration <= 180, "Duration must be between 4 and 180 seconds")
+    require(
+        args.duration is None or 4 <= args.duration <= 180,
+        "Duration must be between 4 and 180 seconds",
+    )
     require(args.interval >= 15, "Use an interval of at least 15 seconds")
-    require(not args.workflow or args.command == "generate", "Use generate for checked workflows")
+    require(
+        not args.workflow or args.command == "generate",
+        "Use generate for checked workflows",
+    )
     require(
         not args.browser or args.command in ("setup", "doctor"),
         "Use --browser with setup or doctor",
@@ -716,11 +764,25 @@ def run(argv=None):
             require(shutil.which(tool), "Missing program " + tool)
     modules, pins = setup(args.offline or args.command == "doctor", name)
     if args.command in ("setup", "doctor"):
+        if args.product:
+            from .director import check_assets
+
+            check_driver()
+            check_assets(args.offline or args.command == "doctor")
+            sp.run(["unshare", "--user", "--map-current-user", "--net", "true"], check=True)
+            print("Local product assets verified", PW, CHROME)
         if args.browser:
             check_driver()
             if args.command == "setup" and not args.offline:
                 sp.run(
-                    [sys.executable, "-m", "playwright", "install", "chromium", "--only-shell"],
+                    [
+                        sys.executable,
+                        "-m",
+                        "playwright",
+                        "install",
+                        "chromium",
+                        "--only-shell",
+                    ],
                     check=True,
                     timeout=600,
                 )
@@ -741,7 +803,9 @@ def run(argv=None):
     while True:
         try:
             with tempfile.TemporaryDirectory(dir=args.out) as temp:
-                if args.command == "reproduce":
+                if product_run:
+                    product.produce(args, Path(temp), modules, voice)
+                elif args.command == "reproduce":
                     reproduce(args, Path(temp), modules, voice)
                 else:
                     generate(args, Path(temp), modules, voice)
