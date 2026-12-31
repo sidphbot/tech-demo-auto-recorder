@@ -43,6 +43,7 @@ def check_lock():
                     "UV_PYTHON": sys.executable,
                     "UV_PYTHON_DOWNLOADS": "never",
                 },
+                check=False,  # The stale lockfile must return a nonzero status.
                 capture_output=True,
                 text=True,
                 timeout=30,
@@ -51,12 +52,12 @@ def check_lock():
             if check:
                 assert before == (meta.read_bytes(), lock.read_bytes())
             rows.append(
-                dict(
-                    command=" ".join(args),
-                    result=rc,
-                    project=tomllib.loads(meta.read_text())["project"]["version"],
-                    lock=tomllib.loads(lock.read_text())["package"][0]["version"],
-                )
+                {
+                    "command": " ".join(args),
+                    "result": rc,
+                    "project": tomllib.loads(meta.read_text())["project"]["version"],
+                    "lock": tomllib.loads(lock.read_text())["package"][0]["version"],
+                }
             )
 
         run(False, 0)
@@ -67,9 +68,10 @@ def check_lock():
         assert [x["lock"] for x in rows] == ["1.0.0", "1.0.0", "1.1.0", "1.1.0"]
         write(
             "uv.json",
-            dict(
-                version=subprocess.check_output(["uv", "--version"], text=True).strip(), runs=rows
-            ),
+            {
+                "version": subprocess.check_output(["uv", "--version"], text=True).strip(),
+                "runs": rows,
+            },
         )
 
 
@@ -84,7 +86,7 @@ class Order(BaseModel):
 @api.post("/orders", status_code=201)
 def submit(body: Order):
     orders.append(body.quantity)
-    return dict(tickets=body.quantity, orders=len(orders))
+    return {"tickets": body.quantity, "orders": len(orders)}
 
 
 def capture():
@@ -95,11 +97,13 @@ def capture():
             data = {"quantity": value}
             r = client.post("/orders", json=data)
             assert r.status_code == expected
-            rows.append(dict(input=data, status=r.status_code, body=r.json(), saved=len(orders)))
+            rows.append(
+                {"input": data, "status": r.status_code, "body": r.json(), "saved": len(orders)}
+            )
         assert rows[0]["saved"] == 0
         assert rows[0]["body"]["detail"][0]["loc"] == ["body", "quantity"]
         assert orders == [2] and rows[1]["body"] == {"tickets": 2, "orders": 1}
-        write("fastapi.json", dict(events=rows))
+        write("fastapi.json", {"events": rows})
 
 
 if __name__ == "__main__":
