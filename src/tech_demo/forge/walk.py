@@ -60,17 +60,22 @@ def view(page):
 
 def fingerprint(state):
     s = {k: state[k] for k in ("modal", "title", "text", "rows", "items", "code", "graph")}
-    s["fields"] = [
-        (c["label"], c["value"], c["checked"])
+    s["fields"] = fields(state)
+    return hashlib.sha256(json.dumps(s, sort_keys=True).encode()).hexdigest()
+
+
+def fields(state):
+    return [
+        [c["label"], c["value"], c["checked"]]
         for c in state["controls"]
         if c["type"] in ("text", "number", "checkbox", "select", "radio", "search", "textarea")
     ]
-    return hashlib.sha256(json.dumps(s, sort_keys=True).encode()).hexdigest()
 
 
 def summary(s):
     return {k: s[k] for k in ("title", "modal", "columns", "rows", "items", "code", "graph")} | {
         "digest": fingerprint(s),
+        "fields": fields(s),
         "excerpt": clean(s["text"], 360),
     }
 
@@ -301,13 +306,13 @@ def explore(page, info, ai, limit):
 
 
 def confirm(expected, actual):
-    cli.require(
-        expected["digest"] == fingerprint(actual), "Recorded state differs from exploration"
-    )
+    # Transient notices can expire between actions. Verify the persisted result,
+    # including form state, independently of incidental body text when data is visible.
     for k in ("title", "rows", "columns", "items", "modal", "code", "graph"):
         cli.require(expected[k] == actual[k], "Replay mismatch in " + k)
+    cli.require(expected["fields"] == fields(actual), "Replay mismatch in form fields")
     if not actual["rows"] and not actual["items"]:
-        cli.require(expected["excerpt"] == clean(actual["text"], 360), "Visible result diverged")
+        cli.require(expected["digest"] == fingerprint(actual), "Visible result diverged")
 
 
 def analyze(browser, src, folder, info, ai, limit):
