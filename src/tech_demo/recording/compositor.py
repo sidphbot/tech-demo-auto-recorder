@@ -52,7 +52,7 @@ def concatenate_segments(segment_paths: list[str], output_path: str) -> None:
             str(Path(output_path).resolve()),
         ]
 
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+        result = subprocess.run(cmd, capture_output=True, text=True, timeout=300, check=False)
         if result.returncode != 0:
             raise RecordingError(
                 f"Concatenation failed: {result.stderr}", returncode=result.returncode
@@ -75,6 +75,6 @@ def trim_video(input_path: str, output_path: str, start: float, duration: float)
         "copy",
         output_path,
     ]
-    result = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+    result = subprocess.run(cmd, capture_output=True, text=True, timeout=300, check=False)
     if result.returncode != 0:
         raise RecordingError(f"Trim failed: {result.stderr}", returncode=result.returncode)
