@@ -258,7 +258,7 @@ def edit(folder, raw, lead, texts, ranges, track, clip):
         part = folder / f"cut{i}.mp4"
         filters = (
             f"setpts=(PTS-STARTPTS)*{factor:.8f},fps={FPS},"
-            f"tpad=stop_mode=clone:stop_duration=2,trim=end_frame={size},setpts=N/{FPS}/TB,format=yuv420p"
+            f"tpad=stop_mode=clone:stop_duration=2,trim=end_frame={size},settb=expr=1/{FPS},setpts=N,format=yuv420p"
         )
         cli.ff(
             "-ss",
@@ -270,6 +270,10 @@ def edit(folder, raw, lead, texts, ranges, track, clip):
             "-an",
             "-vf",
             filters,
+            "-fps_mode",
+            "cfr",
+            "-r",
+            FPS,
             "-frames:v",
             size,
             "-c:v",
